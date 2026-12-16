@@ -2,7 +2,10 @@ import { act, renderHook } from '@testing-library/react'
 import { useStocks } from './useStocks'
 
 class FakeSocket {
+  static CONNECTING = 0
+  static OPEN = 1
   static instances: FakeSocket[] = []
+  readyState = FakeSocket.CONNECTING
   onopen = () => {}
   onclose = () => {}
   onmessage: (e: { data: string }) => void = () => {}
@@ -44,13 +47,24 @@ describe('useStocks', () => {
     expect(FakeSocket.instances).toHaveLength(2)
   })
 
-  it('closes the socket on unmount without reconnecting', () => {
+  it('closes an open socket on unmount without reconnecting', () => {
     const { unmount } = renderHook(() => useStocks())
     const socket = FakeSocket.instances[0]
+    socket.readyState = FakeSocket.OPEN
     unmount()
     expect(socket.close).toHaveBeenCalled()
     act(() => socket.onclose())
     act(() => vi.advanceTimersByTime(5000))
     expect(FakeSocket.instances).toHaveLength(1)
+  })
+
+  it('waits for a connecting socket to open before closing it', () => {
+    const { unmount } = renderHook(() => useStocks())
+    const socket = FakeSocket.instances[0]
+    unmount()
+    expect(socket.close).not.toHaveBeenCalled()
+
+    act(() => socket.onopen())
+    expect(socket.close).toHaveBeenCalled()
   })
 })
