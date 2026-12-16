@@ -1,4 +1,20 @@
+import type { Period } from './types'
+
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
+const timeFormats: Record<Period, Intl.DateTimeFormat> = {
+  '1D': new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }),
+  '1W': new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }),
+  '1M': new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }),
+  '1Y': new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+  '5Y': new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }),
+}
+
+/** Time label for a chart point, with detail matched to the period. Local time zone. */
+export function formatPointTime(time: number, period: Period) {
+  // Some ICU versions use a narrow no-break space before AM/PM; normalize for stable output.
+  return timeFormats[period].format(time).replace(/[  ]/g, ' ')
+}
 
 export type Direction = 'up' | 'down' | 'flat'
 

@@ -30,7 +30,7 @@ describe('App', () => {
     render(<App />)
     await userEvent.click(screen.getByText('Apple Inc.'))
     expect(screen.getByRole('heading', { name: 'AAPL' })).toBeInTheDocument()
-    await screen.findByRole('img')
+    await screen.findByRole('slider')
 
     await userEvent.click(screen.getByRole('button', { name: /Back/ }))
     expect(screen.getByText('Tesla Inc.')).toBeInTheDocument()

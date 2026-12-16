@@ -11,6 +11,8 @@
   --star: #e0a100;
   --on-accent: #ffffff;
   --radius: 16px;
+  --chart-band: 3.5rem; /* space above the plot reserved for the scrub tooltip */
+  --tooltip-shadow: 0 2px 8px rgb(19 35 47 / 0.18);
   color-scheme: light;
 }
 
@@ -26,6 +28,7 @@
   --loss: #f0736a;
   --star: #f2b93b;
   --on-accent: #0d1922;
+  --tooltip-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
@@ -153,14 +156,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Chart bleeds to the screen edges on mobile; the dashed line marks the starting price. */
 .chart, .chart-placeholder { margin: 0 -0.75rem; }
-.chart svg { width: 100%; height: 220px; display: block; }
+.chart { --chart-h: 220px; display: flow-root; overflow-x: clip; }
+.chart svg { width: 100%; height: var(--chart-h); display: block; }
+/* The band is a margin (not padding) so the plot box is exactly the SVG box: the dot's inline
+   top: y% and the full-height guide then line up with the line. The tooltip sits in the margin. */
+.chart__plot { position: relative; margin-top: var(--chart-band); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.chart__plot:focus-visible { outline-offset: -2px; }
+.chart__guide { position: absolute; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); background: var(--ink-soft); opacity: 0.7; pointer-events: none; }
+.chart__dot { position: absolute; width: 12px; height: 12px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--gain); border: 2px solid var(--sheet); box-shadow: 0 0 0 1px var(--ink-soft); pointer-events: none; }
+.chart--down .chart__dot { background: var(--loss); }
+.chart__tooltip { position: absolute; bottom: 100%; margin-bottom: 0.25rem; max-width: calc(100% - 1rem); padding: 0.25rem 0.5rem; line-height: 1.25; white-space: nowrap; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--tooltip-shadow); font-variant-numeric: tabular-nums; pointer-events: none; }
+.chart__tooltip .muted { font-size: 0.8125rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .chart__line { fill: none; stroke: var(--gain); stroke-width: 2.5; stroke-linejoin: round; }
 .chart__area { fill: var(--gain); opacity: 0.12; }
 .chart__start { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
 .chart--down .chart__line { stroke: var(--loss); }
 .chart--down .chart__area { fill: var(--loss); }
 .chart figcaption { display: flex; justify-content: space-between; padding: 0.5rem 1.25rem 0; color: var(--ink-soft); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-.chart-placeholder { height: 220px; display: grid; place-items: center; padding: 0 1.5rem; text-align: center; color: var(--ink-soft); background: var(--sheet); }
+.chart-placeholder { height: 220px; margin-top: var(--chart-band); display: grid; place-items: center; padding: 0 1.5rem; text-align: center; color: var(--ink-soft); background: var(--sheet); }
 
 /* Period picker: segmented control */
 .periods { display: flex; gap: 0.25rem; margin: 1.25rem 0 0; padding: 0.25rem; background: var(--sheet); border-radius: 999px; }
@@ -174,7 +188,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 640px) {
   .app { padding-top: 2.5rem; }
   .chart, .chart-placeholder { margin: 0; border-radius: var(--radius); overflow: hidden; }
-  .chart { background: var(--sheet); padding-top: 1rem; }
-  .chart svg { height: 300px; }
-  .chart-placeholder { height: 300px; }
+  .chart { --chart-h: 300px; background: var(--sheet); }
+  /* The desktop chart paints its band on the sheet, so the placeholder includes the band in its height. */
+  .chart-placeholder { height: calc(300px + var(--chart-band)); }
 }
