@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "concurrently -n web,api \"vite\" \"tsx watch server/index.ts\"",
+    "dev": "concurrently -n web,api \"vite --host\" \"tsx watch server/index.ts\"",
     "dev:web": "vite",
     "dev:api": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
