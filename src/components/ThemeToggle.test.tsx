@@ -10,6 +10,11 @@ describe('ThemeToggle', () => {
     expect(onToggle).toHaveBeenCalled()
   })
 
+  it('has a tooltip that matches its label', () => {
+    render(<ThemeToggle theme="light" onToggle={() => {}} />)
+    expect(screen.getByRole('button')).toHaveAttribute('data-tooltip', 'Switch to dark mode')
+  })
+
   it('offers light mode while in dark mode', () => {
     render(<ThemeToggle theme="dark" onToggle={() => {}} />)
     expect(screen.getByRole('button', { name: 'Switch to light mode' })).toBeInTheDocument()

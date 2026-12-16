@@ -47,6 +47,33 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* ---------- Button tooltips ---------- */
+/* Above the button by default; right-aligned so long text stays on screen. */
+[data-tooltip] { position: relative; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.25rem);
+  z-index: 1;
+  padding: 0.3rem 0.6rem;
+  background: var(--ink);
+  color: var(--sheet);
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+/* The theme toggle sits at the top of the page, so its tooltip goes below. */
+.theme-toggle[data-tooltip]::after { bottom: auto; top: calc(100% + 0.25rem); }
+[data-tooltip]:focus-visible::after { visibility: visible; }
+/* Hover only where there is a real pointer, so tooltips don't stick after a tap. */
+@media (hover: hover) {
+  [data-tooltip]:hover::after { visibility: visible; }
+}
+
 .muted { color: var(--ink-soft); font-size: 0.875rem; }
 
 /* ---------- Shell ---------- */
@@ -83,7 +110,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .filter button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--accent); }
 
 /* ---------- List: one sheet, hairline dividers ---------- */
-.list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border-radius: var(--radius); overflow: hidden; }
+.list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border-radius: var(--radius); }
+/* No overflow clipping on the list (it would cut off tooltips), so round the hover background here. */
+.row:first-child .row__main { border-top-left-radius: var(--radius); }
+.row:last-child .row__main { border-bottom-left-radius: var(--radius); }
 .row { display: flex; align-items: center; padding-right: 0.25rem; }
 .row + .row { border-top: 1px solid var(--line); }
 .row__main {
