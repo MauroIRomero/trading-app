@@ -10,6 +10,14 @@ describe('StarButton', () => {
     expect(onToggle).toHaveBeenCalled()
   })
 
+  it('has a tooltip that matches its state', () => {
+    const { rerender } = render(<StarButton active={false} symbol="AAPL" onToggle={() => {}} />)
+    expect(screen.getByRole('button')).toHaveAttribute('data-tooltip', 'Add to watchlist')
+
+    rerender(<StarButton active symbol="AAPL" onToggle={() => {}} />)
+    expect(screen.getByRole('button')).toHaveAttribute('data-tooltip', 'Remove from watchlist')
+  })
+
   it('offers to remove when active', () => {
     render(<StarButton active symbol="AAPL" onToggle={() => {}} />)
     expect(screen.getByRole('button', { name: 'Remove AAPL from watchlist' })).toHaveAttribute('aria-pressed', 'true')

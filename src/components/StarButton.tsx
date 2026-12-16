@@ -11,6 +11,7 @@ export function StarButton({ active, symbol, onToggle }: Props) {
       className="star"
       aria-pressed={active}
       aria-label={`${active ? 'Remove' : 'Add'} ${symbol} ${active ? 'from' : 'to'} watchlist`}
+      data-tooltip={active ? 'Remove from watchlist' : 'Add to watchlist'}
       onClick={onToggle}
     >
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

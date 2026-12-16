@@ -7,12 +7,14 @@ interface Props {
 
 export function ThemeToggle({ theme, onToggle }: Props) {
   const dark = theme === 'dark'
+  const label = `Switch to ${dark ? 'light' : 'dark'} mode`
 
   return (
     <button
       type="button"
       className="theme-toggle"
-      aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
+      aria-label={label}
+      data-tooltip={label}
       onClick={onToggle}
     >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
