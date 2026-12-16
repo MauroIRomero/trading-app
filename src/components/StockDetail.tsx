@@ -75,7 +75,7 @@ export function StockDetail({ stock, watched, onToggleWatch, onBack }: Props) {
           {error}. Pick a period to try again.
         </div>
       )}
-      {!loading && !error && <PriceChart points={points} />}
+      {!loading && !error && <PriceChart points={points} period={period} />}
 
       <div className="periods" role="group" aria-label="Period">
         {PERIODS.map((p) => (

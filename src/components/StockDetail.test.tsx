@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as api from '../api/history'
 import { StockDetail } from './StockDetail'
@@ -19,7 +19,7 @@ describe('StockDetail', () => {
     const spy = vi.spyOn(api, 'fetchHistory').mockResolvedValue(points)
     setup()
     expect(screen.getByLabelText('Current price')).toHaveTextContent('$189.30')
-    expect(await screen.findByRole('img', { name: 'Price history chart' })).toBeInTheDocument()
+    expect(await screen.findByRole('slider', { name: 'Price history chart' })).toBeInTheDocument()
     expect(spy).toHaveBeenCalledWith('AAPL', '1D')
   })
 
@@ -40,6 +40,49 @@ describe('StockDetail', () => {
     expect(screen.getByRole('button', { name: '1Y' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('clears the chart selection when the period changes', async () => {
+    let release!: (p: typeof points) => void
+    vi.spyOn(api, 'fetchHistory')
+      .mockResolvedValueOnce(points)
+      .mockReturnValueOnce(new Promise((resolve) => (release = resolve)))
+    const { container } = setup()
+    const slider = await screen.findByRole('slider')
+    act(() => slider.focus())
+    expect(slider).toHaveFocus()
+    expect(container.querySelector('.chart__tooltip')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: '1Y' }))
+    expect(screen.getByText('Loading chart…')).toBeInTheDocument()
+    expect(container.querySelector('.chart__tooltip')).not.toBeInTheDocument()
+
+    await act(async () => release(points))
+    await screen.findByRole('slider')
+    expect(container.querySelector('.chart__tooltip')).not.toBeInTheDocument()
+  })
+
+  it('keeps the selected readout across live price ticks', async () => {
+    vi.spyOn(api, 'fetchHistory').mockResolvedValue([...points, { time: 3, price: 11 }])
+    const { container, rerender } = setup()
+    const slider = await screen.findByRole('slider')
+    act(() => slider.focus())
+    await userEvent.keyboard('{ArrowLeft}')
+    const tooltip = container.querySelector('.chart__tooltip')!
+    const text = tooltip.textContent
+    expect(slider).toHaveAttribute('aria-valuenow', '1')
+
+    rerender(
+      <StockDetail
+        stock={{ ...stock, price: 195.5 }}
+        watched={false}
+        onToggleWatch={() => {}}
+        onBack={() => {}}
+      />,
+    )
+    expect(screen.getByLabelText('Current price')).toHaveTextContent('$195.50')
+    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '1')
+    expect(container.querySelector('.chart__tooltip')).toHaveTextContent(text!)
+  })
+
   it('shows an error when loading fails', async () => {
     vi.spyOn(api, 'fetchHistory').mockRejectedValue(new Error('boom'))
     setup()
@@ -56,6 +99,6 @@ describe('StockDetail', () => {
     await userEvent.click(screen.getByRole('button', { name: /watchlist/ }))
     expect(onBack).toHaveBeenCalled()
     expect(onToggleWatch).toHaveBeenCalledWith('AAPL')
-    await screen.findByRole('img')
+    await screen.findByRole('slider')
   })
 })

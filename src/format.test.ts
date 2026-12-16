@@ -1,4 +1,4 @@
-import { changeBetween, directionOf, formatPercent, formatPrice, formatSignedPrice } from './format'
+import { changeBetween, directionOf, formatPercent, formatPointTime, formatPrice, formatSignedPrice } from './format'
 
 describe('format', () => {
   it('formats prices with thousands separators', () => {
@@ -22,5 +22,14 @@ describe('format', () => {
     expect(formatPercent(0.001)).toBe('0.00%')
     expect(formatSignedPrice(-3.5, -2)).toBe('−$3.50')
     expect(formatSignedPrice(3.5, 2)).toBe('+$3.50')
+  })
+
+  it('formats point times with detail matched to the period', () => {
+    const time = new Date(2026, 11, 7, 14, 30).getTime() // Mon
+    expect(formatPointTime(time, '1D')).toBe('2:30 PM')
+    expect(formatPointTime(time, '1W')).toBe('Mon 2:30 PM')
+    expect(formatPointTime(time, '1M')).toBe('Dec 7')
+    expect(formatPointTime(time, '1Y')).toBe('Dec 7, 2026')
+    expect(formatPointTime(time, '5Y')).toBe('Dec 2026')
   })
 })
